@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0f1115" />
+  <title>Calculator Profit Curse — Uber / Bolt</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --surface: #171a21;
+      --surface-2: #1f242e;
+      --border: #2a3140;
+      --text: #f3f5f9;
+      --muted: #9aa3b2;
+      --accent: #3b82f6;
+      --uber: #ffffff;
+      --bolt: #34d186;
+      --green: #22c55e;
+      --green-bg: rgba(34, 197, 94, 0.14);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.14);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+      padding-bottom: 84px;
+    }
+
+    .container {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 16px 14px 24px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    header h1 {
+      font-size: 1.15rem;
+      margin: 0;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    header .subtitle {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .banner {
+      display: none;
+      background: rgba(59, 130, 246, 0.15);
+      border: 1px solid rgba(59, 130, 246, 0.4);
+      color: #dbeafe;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      margin-bottom: 14px;
+    }
+
+    .banner.show {
+      display: block;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--surface-2);
+      border-radius: 12px;
+      padding: 4px;
+      gap: 4px;
+      margin-bottom: 12px;
+    }
+
+    .segmented button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.92rem;
+      padding: 10px 8px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .segmented button.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .segmented button.active-bolt {
+      background: var(--bolt);
+      color: #091811;
+    }
+
+    .segmented button.active-uber {
+      background: #e5e7eb;
+      color: #0f1115;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    .field label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
+    .field input {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 1.2rem;
+      font-weight: 600;
+      padding: 12px 14px;
+      border-radius: 12px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .field input:focus {
+      border-color: var(--accent);
+    }
+
+    .verdict {
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+
+    .verdict.good {
+      background: var(--green-bg);
+      border-color: rgba(34, 197, 94, 0.45);
+      color: #86efac;
+    }
+
+    .verdict.warn {
+      background: var(--amber-bg);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #fcd34d;
+    }
+
+    .verdict.bad {
+      background: var(--red-bg);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+
+    .verdict-title {
+      font-size: 1.1rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    .verdict-sub {
+      font-size: 0.82rem;
+      opacity: 0.9;
+      margin-top: 2px;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .metric {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .metric .label {
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .metric .value {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .breakdown {
+      font-size: 0.84rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      display: grid;
+      gap: 4px;
+    }
+
+    .breakdown div {
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .breakdown strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 13px 16px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+
+    .btn:active {
+      opacity: 0.82;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.15);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      gap: 8px;
+    }
+
+    .history-item:last-child {
+      border-bottom: none;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+      text-transform: uppercase;
+      margin-right: 4px;
+    }
+
+    .badge-uber { background: #e5e7eb; color: #111; }
+    .badge-bolt { background: var(--bolt); color: #091811; }
+    .badge-mode { background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); }
+
+    .url-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.74rem;
+      color: #93c5fd;
+      word-break: break-all;
+      margin: 8px 0 10px;
+    }
+
+    nav.bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(15, 17, 21, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 8px 10px max(10px, env(safe-area-inset-bottom));
+      z-index: 20;
+    }
+
+    nav.bottom-nav button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 6px 4px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    nav.bottom-nav button.active {
+      color: #fff;
+      background: var(--surface-2);
+    }
+
+    .toast {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #111827;
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 50;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="toast" id="toast"></div>
+
+  <div class="container">
+    <header>
+      <div>
+        <h1>Calculator Profit Curse</h1>
+        <div class="subtitle">Uber / Bolt • Instant &amp; iOS Shortcuts</div>
+      </div>
+      <div class="subtitle" id="todayDate"></div>
+    </header>
+
+    <div class="banner" id="shortcutBanner"></div>
+
+    <!-- TAB 1: CALCULATOR -->
+    <section id="tab-calc" class="tab-panel active">
+      <div class="card">
+        <div class="segmented" aria-label="Platformă">
+          <button type="button" id="btnUber" class="active-uber">Uber</button>
+          <button type="button" id="btnBolt">Bolt</button>
+        </div>
+
+        <div class="segmented" aria-label="Tip preț">
+          <button type="button" id="btnModeGross">Preț brut</button>
+          <button type="button" id="btnModeNet" class="active">Preț net</button>
+        </div>
+
+        <div class="field">
+          <label for="priceInput">
+            <span id="priceLabel">Preț cursă — NET (lei)</span>
+            <span id="commissionHint">Comision: 0% (deja net)</span>
+          </label>
+          <input id="priceInput" type="text" inputmode="decimal" placeholder="ex: 24.50" />
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="kmInput"><span>Km totali</span></label>
+            <input id="kmInput" type="text" inputmode="decimal" placeholder="ex: 8.4" />
+          </div>
+          <div class="field">
+            <label for="minInput"><span>Durată (min)</span></label>
+            <input id="minInput" type="text" inputmode="numeric" placeholder="ex: 18" />
+          </div>
+        </div>
+      </div>
+
+      <div class="verdict" id="verdictBox">
+        <div class="verdict-title" id="verdictTitle">Introdu datele cursei</div>
+        <div class="verdict-sub" id="verdictSub">Calculul se actualizează automat</div>
+      </div>
+
+      <div class="metrics">
+        <div class="metric">
+          <div class="label">Profit net cursă</div>
+          <div class="value" id="outProfit">—</div>
+        </div>
+        <div class="metric">
+          <div class="label">Net / km</div>
+          <div class="value" id="outNetKm">—</div>
+        </div>
+        <div class="metric">
+          <div class="label">Net / oră</div>
+          <div class="value" id="outNetHour">—</div>
+        </div>
+        <div class="metric">
+          <div class="label" id="labelPricePerKm">Preț net / km</div>
+          <div class="value" id="outGrossKm">—</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="breakdown">
+          <div><span>Comision platformă</span><strong id="bdCommission">0.00 lei</strong></div>
+          <div><span>Cost combustibil</span><strong id="bdFuel">0.00 lei</strong></div>
+          <div><span>Uzură estimată</span><strong id="bdWear">0.00 lei</strong></div>
+          <div><span>Cost total cursă</span><strong id="bdTotalCost">0.00 lei</strong></div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary" id="btnSaveRide">Salvează în istoric</button>
+        <button type="button" class="btn btn-secondary" id="btnClearInputs">Golește</button>
+      </div>
+    </section>
+
+    <!-- TAB 2: ISTORIC -->
+    <section id="tab-history" class="tab-panel">
+      <div class="metrics">
+        <div class="metric">
+          <div class="label">Profit net total (azi)</div>
+          <div class="value" id="histTotalProfit">0.00 lei</div>
+        </div>
+        <div class="metric">
+          <div class="label">Curse salvate</div>
+          <div class="value" id="histCount">0</div>
+        </div>
+        <div class="metric">
+          <div class="label">Km totali</div>
+          <div class="value" id="histTotalKm">0.0 km</div>
+        </div>
+        <div class="metric">
+          <div class="label">Medie net / km</div>
+          <div class="value" id="histAvgNetKm">0.00 lei</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <strong>Curse de azi</strong>
+          <button type="button" class="btn btn-danger" id="btnClearHistory" style="padding:6px 10px; font-size:0.78rem;">Șterge tot</button>
+        </div>
+        <div id="historyList" style="font-size:0.86rem; color:var(--muted);">Nicio cursă salvată azi.</div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SETĂRI -->
+    <section id="tab-settings" class="tab-panel">
+      <div class="card">
+        <strong style="display:block; margin-bottom:10px;">Costuri &amp; Comisioane</strong>
+        <div class="grid-2">
+          <div class="field">
+            <label for="setUberComm">Comision Uber (%)</label>
+            <input id="setUberComm" type="text" inputmode="decimal" />
+          </div>
+          <div class="field">
+            <label for="setBoltComm">Comision Bolt (%)</label>
+            <input id="setBoltComm" type="text" inputmode="decimal" />
+          </div>
+          <div class="field">
+            <label for="setConsumption">Consum (L/100 km)</label>
+            <input id="setConsumption" type="text" inputmode="decimal" />
+          </div>
+          <div class="field">
+            <label for="setFuelPrice">Preț carburant (lei/L)</label>
+            <input id="setFuelPrice" type="text" inputmode="decimal" />
+          </div>
+          <div class="field">
+            <label for="setWear">Uzură (lei/km)</label>
+            <input id="setWear" type="text" inputmode="decimal" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <strong style="display:block; margin-bottom:10px;">Praguri rentabilitate (Net/km)</strong>
+        <div class="grid-2">
+          <div class="field">
+            <label for="setGoodKm">Profitabilă ≥ (lei/km)</label>
+            <input id="setGoodKm" type="text" inputmode="decimal" />
+          </div>
+          <div class="field">
+            <label for="setWarnKm">La limită ≥ (lei/km)</label>
+            <input id="setWarnKm" type="text" inputmode="decimal" />
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary" id="btnSaveSettings" style="width:100%; margin-top:6px;">Salvează setările</button>
+      </div>
+
+      <div class="card">
+        <strong>Model link pentru iOS Shortcut</strong>
+        <div class="subtitle" style="margin-top:2px;">Folosește acest șablon în acțiunea <em>Open URLs</em> (cu <code>priceMode=net</code>):</div>
+        <div class="url-box" id="shortcutTemplate"></div>
+        <button type="button" class="btn btn-secondary" id="btnCopyTemplate" style="width:100%;">Copiază modelul de link</button>
+      </div>
+    </section>
+  </div>
+
+  <nav class="bottom-nav">
+    <button type="button" class="active" data-tab="tab-calc">Calculator</button>
+    <button type="button" data-tab="tab-history">Istoric</button>
+    <button type="button" data-tab="tab-settings">Setări</button>
+  </nav>
+
+  <script>
+    const SETTINGS_KEY = "rideshare_calc_settings_v2";
+    const HISTORY_KEY = "rideshare_calc_history_v2";
+
+    const defaultSettings = {
+      uberComm: 25,
+      boltComm: 25,
+      consumption: 6.5,
+      fuelPrice: 7.4,
+      wearPerKm: 0.35,
+      goodNetKm: 2.2,
+      warnNetKm: 1.6
+    };
+
+    let settings = { ...defaultSettings, ...JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}") };
+    let platform = "bolt";
+    let priceMode = "net";
+    let lastResult = null;
+
+    const el = (id) => document.getElementById(id);
+
+    function parseNum(v) {
+      if (v === null || v === undefined) return NaN;
+      const cleaned = String(v).trim().replace(",", ".");
+      return cleaned === "" ? NaN : parseFloat(cleaned);
+    }
+
+    function showToast(msg) {
+      const t = el("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2000);
+    }
+
+    function todayKey() {
+      const d = new Date();
+      return d.toISOString().slice(0, 10);
+    }
+
+    function loadHistory() {
+      const all = JSON.parse(localStorage.getItem(HISTORY_KEY) || "{}");
+      return all[todayKey()] || [];
+    }
+
+    function saveHistory(list) {
+      const all = JSON.parse(localStorage.getItem(HISTORY_KEY) || "{}");
+      all[todayKey()] = list;
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(all));
+    }
+
+    function setPlatform(p) {
+      platform = p === "uber" ? "uber" : "bolt";
+      el("btnUber").className = platform === "uber" ? "active-uber" : "";
+      el("btnBolt").className = platform === "bolt" ? "active-bolt" : "";
+      updateUI();
+    }
+
+    function setPriceMode(m) {
+      priceMode = m === "gross" ? "gross" : "net";
+      el("btnModeGross").className = priceMode === "gross" ? "active" : "";
+      el("btnModeNet").className = priceMode === "net" ? "active" : "";
+      el("priceLabel").textContent = priceMode === "net" ? "Preț cursă — NET (lei)" : "Preț cursă — BRUT (lei)";
+      el("labelPricePerKm").textContent = priceMode === "net" ? "Preț net / km" : "Preț brut / km";
+      updateUI();
+    }
+
+    function updateUI() {
+      const commPct = platform === "uber" ? settings.uberComm : settings.boltComm;
+      el("commissionHint").textContent = priceMode === "net"
+        ? "Comision: 0% (deja net)"
+        : `Comision: ${commPct}%`;
+
+      const price = parseNum(el("priceInput").value);
+      const km = parseNum(el("kmInput").value);
+      const min = parseNum(el("minInput").value);
+
+      if (isNaN(price) || isNaN(km) || km <= 0 || price <= 0) {
+        lastResult = null;
+        el("verdictBox").className = "verdict";
+        el("verdictTitle").textContent = "Introdu datele cursei";
+        el("verdictSub").textContent = "Calculul se actualizează automat";
+        el("outProfit").textContent = "—";
+        el("outNetKm").textContent = "—";
+        el("outNetHour").textContent = "—";
+        el("outGrossKm").textContent = "—";
+        el("bdCommission").textContent = "0.00 lei";
+        el("bdFuel").textContent = "0.00 lei";
+        el("bdWear").textContent = "0.00 lei";
+        el("bdTotalCost").textContent = "0.00 lei";
+        return;
+      }
+
+      const commission = priceMode === "net" ? 0 : price * (commPct / 100);
+      const afterCommission = price - commission;
+      const fuelCost = km * (settings.consumption / 100) * settings.fuelPrice;
+      const wearCost = km * settings.wearPerKm;
+      const totalCost = fuelCost + wearCost;
+      const profitNet = afterCommission - totalCost;
+      const netKm = profitNet / km;
+      const netHour = (!isNaN(min) && min > 0) ? (profitNet / (min / 60)) : NaN;
+      const priceKm = price / km;
+
+      el("outProfit").textContent = `${profitNet.toFixed(2)} lei`;
+      el("outNetKm").textContent = `${netKm.toFixed(2)} lei/km`;
+      el("outNetHour").textContent = isNaN(netHour) ? "—" : `${netHour.toFixed(0)} lei/h`;
+      el("outGrossKm").textContent = `${priceKm.toFixed(2)} lei/km`;
+
+      el("bdCommission").textContent = priceMode === "net" ? "0.00 lei (deja net)" : `${commission.toFixed(2)} lei`;
+      el("bdFuel").textContent = `${fuelCost.toFixed(2)} lei`;
+      el("bdWear").textContent = `${wearCost.toFixed(2)} lei`;
+      el("bdTotalCost").textContent = `${(commission + totalCost).toFixed(2)} lei`;
+
+      const vBox = el("verdictBox");
+      if (netKm >= settings.goodNetKm) {
+        vBox.className = "verdict good";
+        el("verdictTitle").textContent = "PROFITABILĂ";
+        el("verdictSub").textContent = `${netKm.toFixed(2)} lei/km net (prag ≥ ${settings.goodNetKm.toFixed(2)})`;
+      } else if (netKm >= settings.warnNetKm) {
+        vBox.className = "verdict warn";
+        el("verdictTitle").textContent = "LA LIMITĂ";
+        el("verdictSub").textContent = `${netKm.toFixed(2)} lei/km net (prag bun ≥ ${settings.goodNetKm.toFixed(2)})`;
+      } else {
+        vBox.className = "verdict bad";
+        el("verdictTitle").textContent = "NEPROFITABILĂ";
+        el("verdictSub").textContent = `${netKm.toFixed(2)} lei/km net (sub ${settings.warnNetKm.toFixed(2)})`;
+      }
+
+      lastResult = {
+        time: new Date().toLocaleTimeString("ro-RO", { hour: "2-digit", minute: "2-digit" }),
+        platform,
+        priceMode,
+        price,
+        km,
+        min: isNaN(min) ? 0 : min,
+        profitNet,
+        netKm
+      };
+    }
+
+    function renderHistory() {
+      const list = loadHistory();
+      el("histCount").textContent = list.length;
+
+      const totalProfit = list.reduce((s, r) => s + r.profitNet, 0);
+      const totalKm = list.reduce((s, r) => s + r.km, 0);
+      const avgNetKm = totalKm > 0 ? totalProfit / totalKm : 0;
+
+      el("histTotalProfit").textContent = `${totalProfit.toFixed(2)} lei`;
+      el("histTotalKm").textContent = `${totalKm.toFixed(1)} km`;
+      el("histAvgNetKm").textContent = `${avgNetKm.toFixed(2)} lei`;
+
+      const container = el("historyList");
+      if (!list.length) {
+        container.innerHTML = "Nicio cursă salvată azi.";
+        return;
+      }
+
+      container.innerHTML = list.slice().reverse().map((r, revIdx) => {
+        const idx = list.length - 1 - revIdx;
+        return `
+          <div class="history-item">
+            <div>
+              <div>
+                <span class="badge ${r.platform === 'uber' ? 'badge-uber' : 'badge-bolt'}">${r.platform}</span>
+                <span class="badge badge-mode">${r.priceMode === 'net' ? 'NET' : 'BRUT'}</span>
+                <span style="color:var(--muted); font-size:0.75rem;">${r.time}</span>
+              </div>
+              <div style="margin-top:2px; font-size:0.84rem; color:var(--text);">
+                ${r.price.toFixed(2)} lei • ${r.km.toFixed(1)} km${r.min ? ` • ${r.min} min` : ""}
+              </div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-weight:700; color:${r.profitNet >= 0 ? '#86efac' : '#fca5a5'};">${r.profitNet.toFixed(2)} lei</div>
+              <div style="font-size:0.74rem; color:var(--muted);">${r.netKm.toFixed(2)} lei/km</div>
+              <button type="button" onclick="deleteRide(${idx})" style="background:none;border:none;color:#f87171;font-size:0.72rem;padding:2px 0;cursor:pointer;">Șterge</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.deleteRide = function(index) {
+      const list = loadHistory();
+      list.splice(index, 1);
+      saveHistory(list);
+      renderHistory();
+      showToast("Cursă ștearsă");
+    };
+
+    function populateSettings() {
+      el("setUberComm").value = settings.uberComm;
+      el("setBoltComm").value = settings.boltComm;
+      el("setConsumption").value = settings.consumption;
+      el("setFuelPrice").value = settings.fuelPrice;
+      el("setWear").value = settings.wearPerKm;
+      el("setGoodKm").value = settings.goodNetKm;
+      el("setWarnKm").value = settings.warnNetKm;
+
+      const base = window.location.href.split("?")[0];
+      el("shortcutTemplate").textContent = `${base}?platform=PLATFORM&price=PRICE&priceMode=net&km=KM&min=MIN`;
+    }
+
+    function applyUrlParams() {
+      const params = new URLSearchParams(window.location.search);
+      let loaded = [];
+
+      const p = (params.get("platform") || "").toLowerCase();
+      if (p === "uber" || p === "bolt") {
+        setPlatform(p);
+        loaded.push(p.toUpperCase());
+      }
+
+      const pm = (params.get("priceMode") || "").toLowerCase();
+      const isNet = params.get("isNet");
+      if (pm === "net" || isNet === "1" || isNet === "true") {
+        setPriceMode("net");
+        loaded.push("Mod: Net");
+      } else if (pm === "gross") {
+        setPriceMode("gross");
+        loaded.push("Mod: Brut");
+      }
+
+      const price = params.get("price");
+      if (price) {
+        el("priceInput").value = price.replace(",", ".");
+        loaded.push(`${price} lei`);
+      }
+
+      const pickup = parseNum(params.get("pickup"));
+      const trip = parseNum(params.get("trip"));
+      const kmParam = params.get("km");
+      if (kmParam) {
+        el("kmInput").value = kmParam.replace(",", ".");
+        loaded.push(`${kmParam} km`);
+      } else if (!isNaN(pickup) || !isNaN(trip)) {
+        const total = (isNaN(pickup) ? 0 : pickup) + (isNaN(trip) ? 0 : trip);
+        el("kmInput").value = total.toFixed(1);
+        loaded.push(`${total.toFixed(1)} km`);
+      }
+
+      const min = params.get("min");
+      if (min) {
+        el("minInput").value = min;
+        loaded.push(`${min} min`);
+      }
+
+      if (loaded.length) {
+        updateUI();
+        const banner = el("shortcutBanner");
+        banner.textContent = `Precompletat din Shortcut: ${loaded.join(" • ")}`;
+        banner.classList.add("show");
+
+        if (params.get("autoSave") === "1" && lastResult) {
+          const list = loadHistory();
+          list.push(lastResult);
+          saveHistory(list);
+          renderHistory();
+          showToast("Cursă salvată automat");
+        }
+      }
+    }
+
+    // Event listeners
+    el("btnUber").addEventListener("click", () => setPlatform("uber"));
+    el("btnBolt").addEventListener("click", () => setPlatform("bolt"));
+    el("btnModeGross").addEventListener("click", () => setPriceMode("gross"));
+    el("btnModeNet").addEventListener("click", () => setPriceMode("net"));
+
+    ["priceInput", "kmInput", "minInput"].forEach(id => {
+      el(id).addEventListener("input", updateUI);
+    });
+
+    el("btnSaveRide").addEventListener("click", () => {
+      if (!lastResult) {
+        showToast("Introdu prețul și km mai întâi");
+        return;
+      }
+      const list = loadHistory();
+      list.push(lastResult);
+      saveHistory(list);
+      renderHistory();
+      showToast("Cursă salvată în istoric");
+    });
+
+    el("btnClearInputs").addEventListener("click", () => {
+      el("priceInput").value = "";
+      el("kmInput").value = "";
+      el("minInput").value = "";
+      el("shortcutBanner").classList.remove("show");
+      updateUI();
+    });
+
+    el("btnClearHistory").addEventListener("click", () => {
+      saveHistory([]);
+      renderHistory();
+      showToast("Istoricul de azi a fost șters");
+    });
+
+    el("btnSaveSettings").addEventListener("click", () => {
+      settings = {
+        uberComm: parseNum(el("setUberComm").value) || defaultSettings.uberComm,
+        boltComm: parseNum(el("setBoltComm").value) || defaultSettings.boltComm,
+        consumption: parseNum(el("setConsumption").value) || defaultSettings.consumption,
+        fuelPrice: parseNum(el("setFuelPrice").value) || defaultSettings.fuelPrice,
+        wearPerKm: parseNum(el("setWear").value) || defaultSettings.wearPerKm,
+        goodNetKm: parseNum(el("setGoodKm").value) || defaultSettings.goodNetKm,
+        warnNetKm: parseNum(el("setWarnKm").value) || defaultSettings.warnNetKm
+      };
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+      updateUI();
+      showToast("Setări salvate");
+    });
+
+    el("btnCopyTemplate").addEventListener("click", () => {
+      const txt = el("shortcutTemplate").textContent;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => showToast("Link copiat"));
+      } else {
+        showToast("Selectează și copiază manual linkul");
+      }
+    });
+
+    document.querySelectorAll("nav.bottom-nav button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("nav.bottom-nav button").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        el(btn.dataset.tab).classList.add("active");
+        if (btn.dataset.tab === "tab-history") renderHistory();
+      });
+    });
+
+    // Init
+    el("todayDate").textContent = new Date().toLocaleDateString("ro-RO", { day: "2-digit", month: "short", year: "numeric" });
+    populateSettings();
+    setPlatform("bolt");
+    setPriceMode("net");
+    renderHistory();
+    applyUrlParams();
+  </script>
+</body>
+</html>
